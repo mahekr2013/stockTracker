@@ -11,6 +11,9 @@ if "portfolio_value" not in st.session_state:
 if "shares" not in st.session_state:
     st.session_state.shares = {}
 
+if "mode" not in st.session_state:
+    st.session_state["mode"] = "portfolio"
+
 stocks = {
     "AAPL": 230.00,
     "MSFT": 500.00,
@@ -19,38 +22,61 @@ stocks = {
     "NVDA": 180.00
 }
 
-st.write("Welcome!")
+col1, col2, col3 = st.columns(3)
 
-stock = st.selectbox("What stock would you like to invest in?")
+with col1:
+    if st.button("Home", use_container_width=True):
+        st.session_state["mode"] = "Home"
+        st.rerun()
+with col2:
+    if st.button("Buy", use_container_width=True):
+        st.session_state["mode"] = "Buy"
+        st.rerun()
+            
+with col3:
+    if st.button("Performance", use_container_width=True, type = "primary"):
+        st.session_state["mode"] = "Performance"
+        st.rerun()
 
-amount = st.number_input("How many shares?")
+if st.session_state["mode"] == "Home":
+    st.write("Welcome!")
 
-if st.button("Buy Stock"):
+if st.session_state["mode"] == "Buy":
 
-    price = stocks[stock] * amount
+    st.subheader("Buy Stocks")
 
-    if price <= st.session_state.starting_balance:
+    stock = st.selectbox("What stock would you like to invest in?", stocks)
 
-        st.session_state.starting_balance -= price
-        st.session_state.portfolio_value += price
+    amount = st.number_input("How many shares?", step=1, min_value=0)
 
-        if stock in st.session_state.shares:
-            st.session_state.shares[stock] += amount
+    if st.button("Buy Stock"):
+
+        price = stocks[stock] * amount
+
+        if price <= st.session_state.starting_balance:
+
+            st.session_state.starting_balance -= price
+            st.session_state.portfolio_value += price
+
+            if stock in st.session_state.shares:
+                st.session_state.shares[stock] += amount
+            else:
+                st.session_state.shares[stock] = amount
+
+            st.write("Purchase successful!")
+
         else:
-            st.session_state.shares[stock] = amount
+            st.write("You do not have enough money.")
 
-        st.write("Purchase successful!")
+if st.session_state["mode"] == "Performance":
 
-    else:
-        st.write("You do not have enough money.")
+    st.subheader("Your Portfolio")
 
-st.subheader("Your Portfolio")
+    st.write("Your total cash is: $" + str(st.session_state.starting_balance))
 
-st.write("Your total cash is: $" + st.session_state.starting_balance)
+    st.write("Your portfolio value is: $" + str(st.session_state.portfolio_value))
 
-st.write("Your portfolio value is: $" + st.session_state.portfolio_value)
-
-st.write("Your stocks:" + st.session_state.shares)
+    st.write("Your stocks: " + str(st.session_state.shares))
 
 
 #buying a stock
